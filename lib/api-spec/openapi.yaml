@@ -2,21 +2,39 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
-  description: API specification
+  version: 1.0.0
+  description: BookCart E-Commerce API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: books
+    description: Book operations
+  - name: categories
+    description: Category operations
+  - name: auth
+    description: Authentication operations
+  - name: cart
+    description: Shopping cart operations
+  - name: wishlist
+    description: Wishlist operations
+  - name: orders
+    description: Order operations
+  - name: reviews
+    description: Review operations
+  - name: dashboard
+    description: Admin dashboard operations
+  - name: ai
+    description: AI-powered features
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +42,845 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Books ──────────────────────────────────────────────────────
+  /books:
+    get:
+      operationId: listBooks
+      tags: [books]
+      summary: List all books with optional filters
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: minPrice
+          in: query
+          schema: { type: number }
+        - name: maxPrice
+          in: query
+          schema: { type: number }
+        - name: sortBy
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer }
+        - name: limit
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of books
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookListResponse"
+    post:
+      operationId: createBook
+      tags: [books]
+      summary: Create a new book (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+
+  /books/featured:
+    get:
+      operationId: getFeaturedBooks
+      tags: [books]
+      summary: Get featured and bestseller books
+      responses:
+        "200":
+          description: Featured books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+
+  /books/trending:
+    get:
+      operationId: getTrendingBooks
+      tags: [books]
+      summary: Get trending books based on orders and views
+      responses:
+        "200":
+          description: Trending books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+
+  /books/{id}:
+    get:
+      operationId: getBook
+      tags: [books]
+      summary: Get a single book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Book found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateBook
+      tags: [books]
+      summary: Update a book (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+    delete:
+      operationId: deleteBook
+      tags: [books]
+      summary: Delete a book (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /books/{id}/reviews:
+    get:
+      operationId: getBookReviews
+      tags: [books]
+      summary: Get reviews for a book
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Reviews list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+
+  # ── Categories ─────────────────────────────────────────────────
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories
+      responses:
+        "200":
+          description: Categories list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create a category (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  # ── Auth ───────────────────────────────────────────────────────
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ── Cart ───────────────────────────────────────────────────────
+  /cart:
+    get:
+      operationId: getCart
+      tags: [cart]
+      summary: Get current user cart
+      responses:
+        "200":
+          description: Cart items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CartItem"
+    post:
+      operationId: addToCart
+      tags: [cart]
+      summary: Add book to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartItem"
+    delete:
+      operationId: clearCart
+      tags: [cart]
+      summary: Clear entire cart
+      responses:
+        "204":
+          description: Cart cleared
+
+  /cart/{id}:
+    patch:
+      operationId: updateCartItem
+      tags: [cart]
+      summary: Update cart item quantity
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItemUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartItem"
+    delete:
+      operationId: removeCartItem
+      tags: [cart]
+      summary: Remove item from cart
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removed
+
+  # ── Wishlist ───────────────────────────────────────────────────
+  /wishlist:
+    get:
+      operationId: getWishlist
+      tags: [wishlist]
+      summary: Get current user wishlist
+      responses:
+        "200":
+          description: Wishlist items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WishlistItem"
+    post:
+      operationId: addToWishlist
+      tags: [wishlist]
+      summary: Add book to wishlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WishlistInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WishlistItem"
+
+  /wishlist/{bookId}:
+    delete:
+      operationId: removeFromWishlist
+      tags: [wishlist]
+      summary: Remove book from wishlist
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removed
+
+  # ── Orders ─────────────────────────────────────────────────────
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List user orders
+      responses:
+        "200":
+          description: Orders list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Place an order from cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get order details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  # ── Reviews ────────────────────────────────────────────────────
+  /reviews:
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Post a review for a book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Review created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  # ── Dashboard ──────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get admin dashboard stats summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-orders:
+    get:
+      operationId: getRecentOrders
+      tags: [dashboard]
+      summary: Get recent orders for dashboard
+      responses:
+        "200":
+          description: Recent orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /dashboard/top-books:
+    get:
+      operationId: getTopBooks
+      tags: [dashboard]
+      summary: Get top-selling books
+      responses:
+        "200":
+          description: Top books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+
+  # ── AI ─────────────────────────────────────────────────────────
+  /ai/recommend:
+    post:
+      operationId: getAiRecommendations
+      tags: [ai]
+      summary: Get AI book recommendations based on preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecommendInput"
+      responses:
+        "200":
+          description: AI recommendations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendResponse"
+
+  /ai/chat:
+    post:
+      operationId: aiChat
+      tags: [ai]
+      summary: Chat with AI book assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatInput"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+
+  /ai/review-summary/{bookId}:
+    get:
+      operationId: getReviewSummary
+      tags: [ai]
+      summary: Get AI-generated summary of book reviews
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Review summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewSummary"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
 
+    # ── Book ────────────────────────────────────────────────────
+    Book:
+      type: object
+      required: [id, title, author, price, coverImage, categoryId, stock, rating, ratingCount, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        author: { type: string }
+        description: { type: ["string", "null"] }
+        price: { type: number }
+        originalPrice: { type: ["number", "null"] }
+        coverImage: { type: string }
+        categoryId: { type: integer }
+        categoryName: { type: ["string", "null"] }
+        stock: { type: integer }
+        rating: { type: number }
+        ratingCount: { type: integer }
+        isbn: { type: ["string", "null"] }
+        publishedYear: { type: ["integer", "null"] }
+        pages: { type: ["integer", "null"] }
+        language: { type: ["string", "null"] }
+        isFeatured: { type: boolean }
+        isBestseller: { type: boolean }
+        createdAt: { type: string }
+
+    BookListResponse:
+      type: object
+      required: [books, total, page, limit]
+      properties:
+        books:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+
+    BookInput:
+      type: object
+      required: [title, author, price, coverImage, categoryId, stock]
+      properties:
+        title: { type: string, minLength: 1 }
+        author: { type: string, minLength: 1 }
+        description: { type: string }
+        price: { type: number, minimum: 0 }
+        originalPrice: { type: number }
+        coverImage: { type: string }
+        categoryId: { type: integer }
+        stock: { type: integer, minimum: 0 }
+        isbn: { type: string }
+        publishedYear: { type: integer }
+        pages: { type: integer }
+        language: { type: string }
+        isFeatured: { type: boolean }
+        isBestseller: { type: boolean }
+
+    BookUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        author: { type: string }
+        description: { type: string }
+        price: { type: number }
+        originalPrice: { type: number }
+        coverImage: { type: string }
+        categoryId: { type: integer }
+        stock: { type: integer }
+        isbn: { type: string }
+        publishedYear: { type: integer }
+        pages: { type: integer }
+        language: { type: string }
+        isFeatured: { type: boolean }
+        isBestseller: { type: boolean }
+
+    # ── Category ────────────────────────────────────────────────
+    Category:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: ["string", "null"] }
+        imageUrl: { type: ["string", "null"] }
+        bookCount: { type: ["integer", "null"] }
+
+    CategoryInput:
+      type: object
+      required: [name, slug]
+      properties:
+        name: { type: string, minLength: 1 }
+        slug: { type: string, minLength: 1 }
+        description: { type: string }
+        imageUrl: { type: string }
+
+    # ── Auth ────────────────────────────────────────────────────
+    User:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string }
+        avatar: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    RegisterInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name: { type: string, minLength: 1 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 6 }
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token: { type: string }
+        user:
+          $ref: "#/components/schemas/User"
+
+    # ── Cart ────────────────────────────────────────────────────
+    CartItem:
+      type: object
+      required: [id, bookId, quantity, book]
+      properties:
+        id: { type: integer }
+        bookId: { type: integer }
+        quantity: { type: integer }
+        book:
+          $ref: "#/components/schemas/Book"
+
+    CartInput:
+      type: object
+      required: [bookId, quantity]
+      properties:
+        bookId: { type: integer }
+        quantity: { type: integer, minimum: 1 }
+        userId: { type: integer }
+
+    CartItemUpdate:
+      type: object
+      required: [quantity]
+      properties:
+        quantity: { type: integer, minimum: 1 }
+
+    # ── Wishlist ────────────────────────────────────────────────
+    WishlistItem:
+      type: object
+      required: [id, bookId, book]
+      properties:
+        id: { type: integer }
+        bookId: { type: integer }
+        book:
+          $ref: "#/components/schemas/Book"
+
+    WishlistInput:
+      type: object
+      required: [bookId]
+      properties:
+        bookId: { type: integer }
+        userId: { type: integer }
+
+    # ── Orders ──────────────────────────────────────────────────
+    OrderItem:
+      type: object
+      required: [id, bookId, quantity, price, book]
+      properties:
+        id: { type: integer }
+        bookId: { type: integer }
+        quantity: { type: integer }
+        price: { type: number }
+        book:
+          $ref: "#/components/schemas/Book"
+
+    Order:
+      type: object
+      required: [id, userId, totalAmount, status, createdAt]
+      properties:
+        id: { type: integer }
+        userId: { type: integer }
+        totalAmount: { type: number }
+        status: { type: string }
+        shippingAddress: { type: ["string", "null"] }
+        createdAt: { type: string }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+
+    OrderInput:
+      type: object
+      required: [shippingAddress]
+      properties:
+        shippingAddress: { type: string }
+        userId: { type: integer }
+
+    # ── Reviews ─────────────────────────────────────────────────
+    Review:
+      type: object
+      required: [id, bookId, userId, rating, createdAt]
+      properties:
+        id: { type: integer }
+        bookId: { type: integer }
+        userId: { type: integer }
+        userName: { type: ["string", "null"] }
+        userAvatar: { type: ["string", "null"] }
+        rating: { type: integer }
+        comment: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    ReviewInput:
+      type: object
+      required: [bookId, rating]
+      properties:
+        bookId: { type: integer }
+        userId: { type: integer }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string }
+
+    # ── Dashboard ────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [totalBooks, totalOrders, totalUsers, totalRevenue, categoryBreakdown]
+      properties:
+        totalBooks: { type: integer }
+        totalOrders: { type: integer }
+        totalUsers: { type: integer }
+        totalRevenue: { type: number }
+        pendingOrders: { type: integer }
+        categoryBreakdown:
+          type: array
+          items:
+            type: object
+            required: [categoryName, count]
+            properties:
+              categoryName: { type: string }
+              count: { type: integer }
+
+    # ── AI ───────────────────────────────────────────────────────
+    RecommendInput:
+      type: object
+      required: [preferences]
+      properties:
+        preferences: { type: string }
+        userId: { type: ["integer", "null"] }
+
+    RecommendResponse:
+      type: object
+      required: [recommendations, reasoning]
+      properties:
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        reasoning: { type: string }
+
+    ChatInput:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+        history:
+          type: array
+          items:
+            type: object
+            required: [role, content]
+            properties:
+              role: { type: string }
+              content: { type: string }
+
+    ChatResponse:
+      type: object
+      required: [reply]
+      properties:
+        reply: { type: string }
+
+    ReviewSummary:
+      type: object
+      required: [summary, sentiment]
+      properties:
+        summary: { type: string }
+        sentiment: { type: string }
+        keyPoints:
+          type: array
+          items:
+            type: string

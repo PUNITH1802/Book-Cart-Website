@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "5gq17pN8JzLYWUobWaj41"
+uri = "file://BookCart-Documentation.md"
+type = "text"
+title = "BookCart — Complete Documentation & Interview Guide"
+
+[[outputs]]
+id = "NnK1S9v5zFPe-S_vARDFS"
+uri = "file://BookCart-Source.zip"
+type = "unspecified"
+title = "BookCart — Full Source Code (ZIP)"
